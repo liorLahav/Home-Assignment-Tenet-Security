@@ -2,13 +2,18 @@
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
 export type AlertStatus = 'open' | 'acknowledged';
 
+export interface Actor {
+  agentName: string;
+  environment: 'dev' | 'staging' | 'prod';
+}
+
 export interface Alert {
   id: string;
   title: string;
   severity: Severity;
   status: AlertStatus;
   createdAt: string; // ISO 8601
-  actor: string;
+  actor: Actor;
   summary: string;
   evidenceCount: number;
 }

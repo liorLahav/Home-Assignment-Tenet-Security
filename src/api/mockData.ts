@@ -8,7 +8,7 @@ const alerts: Alert[] = [
     severity: 'critical',
     status: 'open',
     createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-    actor: 'system@prod1',
+    actor: { agentName: 'system@prod1', environment: 'prod' },
     summary: 'Multiple failed SSH login attempts detected from 192.168.1.100',
     evidenceCount: 3,
   },
@@ -18,7 +18,7 @@ const alerts: Alert[] = [
     severity: 'high',
     status: 'open',
     createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
-    actor: 'monitoring@prod2',
+    actor: { agentName: 'monitoring@prod2', environment: 'prod' },
     summary: 'Memory usage exceeded 90% threshold for 15 minutes',
     evidenceCount: 5,
   },
@@ -28,7 +28,7 @@ const alerts: Alert[] = [
     severity: 'medium',
     status: 'acknowledged',
     createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // 30 minutes ago
-    actor: 'certs@admin',
+    actor: { agentName: 'certs@admin', environment: 'staging' },
     summary: 'SSL certificate for api.example.com expires in 7 days',
     evidenceCount: 1,
   },
@@ -38,7 +38,7 @@ const alerts: Alert[] = [
     severity: 'high',
     status: 'open',
     createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(), // 15 minutes ago
-    actor: 'storage@infra',
+    actor: { agentName: 'storage@infra', environment: 'prod' },
     summary: '/var/log partition is 98% full',
     evidenceCount: 2,
   },
@@ -48,7 +48,7 @@ const alerts: Alert[] = [
     severity: 'low',
     status: 'open',
     createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(), // 5 minutes ago
-    actor: 'db-monitor@perf',
+    actor: { agentName: 'db-monitor@perf', environment: 'prod' },
     summary: 'Query execution time exceeded 5 seconds threshold',
     evidenceCount: 4,
   },
@@ -58,7 +58,7 @@ const alerts: Alert[] = [
     severity: 'high',
     status: 'open',
     createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(), // 2 minutes ago
-    actor: 'backup@maintenance',
+    actor: { agentName: 'backup@maintenance', environment: 'prod' },
     summary: 'Daily backup job failed with exit code 1',
     evidenceCount: 2,
   },
@@ -68,7 +68,7 @@ const alerts: Alert[] = [
     severity: 'low',
     status: 'acknowledged',
     createdAt: new Date(Date.now() - 1 * 60 * 1000).toISOString(), // 1 minute ago
-    actor: 'api-gateway@edge',
+    actor: { agentName: 'api-gateway@edge', environment: 'prod' },
     summary: 'Rate limit exceeded for client IP 10.0.0.50',
     evidenceCount: 1,
   },
