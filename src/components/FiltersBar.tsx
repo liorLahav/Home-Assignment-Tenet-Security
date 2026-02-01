@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Search, Check, XCircle } from 'lucide-react';
+import { Search, Check, XCircle, ArrowUpDown, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react';
 import type { Severity } from '../types/alerts';
 import { twMerge } from 'tailwind-merge';
 
@@ -7,9 +7,12 @@ interface FiltersBarProps {
   severity: Severity[];
   status: 'all' | 'open' | 'acknowledged';
   q: string;
+  sort: 'createdAt' | 'severity';
+  order: 'asc' | 'desc';
   onSeverityChange: (selected: Severity[]) => void;
   onStatusChange: (status: 'all' | 'open' | 'acknowledged') => void;
   onSearchChange: (query: string) => void;
+  onSortChange: (sort: 'createdAt' | 'severity', order: 'asc' | 'desc') => void;
   onClear: () => void;
 }
 
@@ -24,12 +27,16 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
   severity,
   status,
   q,
+  sort,
+  order,
   onSeverityChange,
   onStatusChange,
   onSearchChange,
+  onSortChange,
   onClear,
 }) => {
   const [searchInput, setSearchInput] = useState(q);
+  const [isSortOpen, setIsSortOpen] = useState(false);
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,8 +79,9 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
       </div>
 
       {/* Filters Group - Bottom Floor */}
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center lg:gap-8">
+      <div className="flex flex-col gap-6">
+        {/* Row 1 & 2: Status & Severity */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-8">
           {/* Status Tabs */}
           <div className="flex flex-row items-center gap-3">
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Status:</label>
@@ -98,45 +106,138 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
           {/* Severity Pills */}
           <div className="flex flex-row items-center gap-3">
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Severity:</label>
-            <div className="flex flex-wrap gap-2">
-              {SEVERITY_OPTIONS.map((opt) => {
-                const isSelected = severity.includes(opt.value);
-                return (
-                  <button
-                    key={opt.value}
-                    onClick={() => toggleSeverity(opt.value)}
-                    className={twMerge(
-                      'group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200',
-                      opt.color,
-                      isSelected ? `ring-2 ${opt.ring} scale-105` : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0'
-                    )}
-                  >
-                    {isSelected && <Check className="h-3 w-3" />}
-                    <span className="capitalize">{opt.value}</span>
-                  </button>
-                );
-              })}
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-2">
+              <div className="flex gap-2">
+                {SEVERITY_OPTIONS.slice(0, 2).map((opt) => {
+                  const isSelected = severity.includes(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => toggleSeverity(opt.value)}
+                      className={twMerge(
+                        'group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200',
+                        opt.color,
+                        isSelected ? `ring-2 ${opt.ring} scale-105` : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0'
+                      )}
+                    >
+                      {isSelected && <Check className="h-3 w-3" />}
+                      <span className="capitalize">{opt.value}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                {SEVERITY_OPTIONS.slice(2).map((opt) => {
+                  const isSelected = severity.includes(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => toggleSeverity(opt.value)}
+                      className={twMerge(
+                        'group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200',
+                        opt.color,
+                        isSelected ? `ring-2 ${opt.ring} scale-105` : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0'
+                      )}
+                    >
+                      {isSelected && <Check className="h-3 w-3" />}
+                      <span className="capitalize">{opt.value}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Clear Filters */}
-        {hasActiveFilters && (
-          <div className="flex sm:justify-end mt-4 sm:mt-0">
+        {/* Row 3: Sort & Clear (aligned together) */}
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-4 lg:border-0 lg:pt-0">
+          {/* Sorting Controls */}
+          <div className="flex flex-row items-center gap-3">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Sort:</label>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <button
+                  onClick={() => setIsSortOpen(!isSortOpen)}
+                  onBlur={() => setTimeout(() => setIsSortOpen(false), 200)}
+                  className="flex items-center gap-2 rounded-lg bg-muted/30 py-1.5 pl-3 pr-2 text-sm font-medium text-foreground hover:bg-muted/50 focus:ring-2 focus:ring-primary transition-all"
+                >
+                  <span>{sort === 'createdAt' ? 'Created Time' : 'Severity'}</span>
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                </button>
+
+                {isSortOpen && (
+                  <div className="absolute top-full left-0 z-50 mt-1 w-40 rounded-lg border border-border bg-popover p-1 shadow-lg shadow-black/20 animate-in fade-in zoom-in-95 duration-200">
+                    <button
+                      onClick={() => {
+                        onSortChange('createdAt', order);
+                        setIsSortOpen(false);
+                      }}
+                      className={twMerge(
+                        "flex w-full items-center rounded-md px-2 py-1.5 text-sm text-left transition-colors",
+                        sort === 'createdAt' ? "bg-accent text-accent-foreground" : "text-card-foreground hover:bg-muted"
+                      )}
+                    >
+                      Created Time
+                    </button>
+                    <button
+                      onClick={() => {
+                        onSortChange('severity', order);
+                        setIsSortOpen(false);
+                      }}
+                      className={twMerge(
+                        "flex w-full items-center rounded-md px-2 py-1.5 text-sm text-left transition-colors",
+                        sort === 'severity' ? "bg-accent text-accent-foreground" : "text-card-foreground hover:bg-muted"
+                      )}
+                    >
+                      Severity
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => onSortChange(sort, order === 'asc' ? 'desc' : 'asc')}
+                className="p-1.5 rounded-lg bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                title={order === 'asc' ? 'Ascending' : 'Descending'}
+              >
+                {order === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+
+
+          {/* Clear Filters (Desktop Inline) */}
+          {hasActiveFilters && (
             <button
               onClick={() => {
                 setSearchInput('');
                 onClear();
               }}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+              className="hidden md:flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors ml-auto lg:ml-0"
             >
               <XCircle className="h-4 w-4" />
               Clear
             </button>
+          )}
+
+        </div>
+
+        {/* Clear Filters - Bottom Row */}
+        {hasActiveFilters && (
+          <div className="flex md:hidden border-t border-border pt-4">
+            <button
+              onClick={() => {
+                setSearchInput('');
+                onClear();
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-destructive/10 px-4 py-3 text-base font-semibold text-destructive hover:bg-destructive/15 transition-all active:scale-[0.98]"
+            >
+              <XCircle className="h-5 w-5" />
+              Clear Active Filters
+            </button>
           </div>
         )}
       </div>
-    </div>
+    </div >
   );
 };
-

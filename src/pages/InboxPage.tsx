@@ -1,9 +1,9 @@
 import React from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import type { Severity } from '../types/alerts';
 import { useAlerts } from '../hooks/useAlerts';
 import {
-  AlertsTable,
+  AlertsList,
   FiltersBar,
   LoadingState,
   ErrorState,
@@ -89,7 +89,9 @@ export const InboxPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold text-foreground tracking-tight">Alerts</h1>
+        <Link to="/alerts" className="inline-block hover:opacity-80 transition-opacity">
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Alerts</h1>
+        </Link>
         <p className="mt-2 text-muted-foreground">Review and manage security alerts</p>
       </div>
 
@@ -98,15 +100,18 @@ export const InboxPage: React.FC = () => {
         severity={severity}
         status={status}
         q={q}
+        sort={sort}
+        order={order}
         onSeverityChange={handleSeverityChange}
         onStatusChange={handleStatusChange}
         onSearchChange={handleSearchChange}
+        onSortChange={handleSortChange}
         onClear={handleClear}
       />
 
 
       {/* Content */}
-      <div className="rounded-lg bg-card shadow-lg shadow-black/20 border border-border">
+      <div className="">
         {loading ? (
           <LoadingState message="Loading alerts..." />
         ) : error ? (
@@ -119,11 +124,8 @@ export const InboxPage: React.FC = () => {
             }}
           />
         ) : (
-          <AlertsTable
+          <AlertsList
             alerts={sorted}
-            sort={sort}
-            order={order}
-            onSortChange={handleSortChange}
             onRowClick={handleRowClick}
           />
         )}

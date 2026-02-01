@@ -1,7 +1,7 @@
 /**
  * Central export point for all alert components
  */
-export { AlertsTable } from './AlertsTable';
+export { AlertsList } from './AlertsList';
 export { FiltersBar } from './FiltersBar';
 export { EvidenceList } from './EvidenceList';
 export { AcknowledgeButton } from './AcknowledgeButton';

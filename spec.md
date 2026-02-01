@@ -87,26 +87,29 @@ Rationale: query params provide a single source of truth for the inbox view and 
 ### 7.1 `/alerts` – Alerts Inbox
 
 #### Display
-Render a table/list with the following columns:
-- Severity (Sortable)
-- Title
-- Status
-- Agent (`actor.agentName`)
-- Environment (`actor.environment`)
-- Created time (`createdAt`, formatted, Sortable)
+Render a list of **Cards** with the following content per card:
+- **Severity Strip**: Visual indicator of severity on the left edge.
+- **Header**: Title and Relative Time (`createdAt`, formatted).
+- **Body**: Summary text (truncated).
+- **Footer**: Metadata badges for Severity, Status, Agent, and Environment.
 
 Additional elements:
-- Summary preview
-- Evidence count indicator
 - **Filters Bar**:
-  - Top row: Search input (full width)
-  - Bottom row: Filters (Status, Severity) horizontally aligned, with Clear button vertically centered.
+  - **Search Input**: Full width (top row).
+  - **Severity Filters**:
+    - Mobile: Split into two rows (Low/Medium, High/Critical).
+    - Desktop: Single row alignment.
+  - **Sorting Controls**: Custom styled dropdown (replacing native browser select) for "Sort By" and toggle button for "Order".
+  - **Clear Button**:
+    - Mobile: Large, full-width button on a dedicated bottom row.
+    - Desktop: Inline with sorting controls.
 
 #### Visual Theme
 - **Cyber Security Theme**:
-  - Dark Mode: Dark slate background, light text.
-  - Neon Accents: Neon green for active states, primary actions, and highlights.
-  - High contrast and tech-oriented styling.
+  - Dark Mode: **Soft Dark Slate** (`#0f172a`) background to reduce eye strain.
+  - Cards: Slightly lighter slate (`#1e293b`) for depth and separation.
+  - Neon Accents: Neon green for active states and primary actions.
+  - Text: High contrast white (`#f8fafc`) for readability.
 
 #### Filtering
 - Severity: multi-select
