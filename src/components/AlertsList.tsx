@@ -1,22 +1,13 @@
 import React from 'react';
 import type { Alert } from '../types/alerts';
-import { formatTimestamp, getSeverityColor, getStatusColor } from '../utils/alerts';
+import { SEVERITY_CONFIG, formatTimestamp } from '../utils/alerts';
 import { Monitor, Shield, Calendar, ChevronRight } from 'lucide-react';
+import { SeverityBadge, StatusBadge } from './Badges';
 
 interface AlertsListProps {
     alerts: Alert[];
     onRowClick: (alertId: string) => void;
 }
-
-const getSeverityStripColor = (severity: string) => {
-    switch (severity) {
-        case 'critical': return 'bg-red-500';
-        case 'high': return 'bg-orange-500';
-        case 'medium': return 'bg-yellow-500';
-        case 'low': return 'bg-blue-500';
-        default: return 'bg-gray-500';
-    }
-};
 
 export const AlertsList: React.FC<AlertsListProps> = ({
     alerts,
@@ -31,7 +22,7 @@ export const AlertsList: React.FC<AlertsListProps> = ({
                     className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card shadow-md transition-all duration-200 hover:shadow-lg hover:shadow-primary/5 hover:border-primary/50"
                 >
                     {/* Severity Strip */}
-                    <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${getSeverityStripColor(alert.severity)}`} />
+                    <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${SEVERITY_CONFIG[alert.severity].style.strip}`} />
 
                     <div className="flex flex-col gap-3 p-5 pl-7">
                         {/* Header */}
@@ -53,18 +44,10 @@ export const AlertsList: React.FC<AlertsListProps> = ({
                         {/* Footer / Metadata */}
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                             {/* Severity Badge */}
-                            <span
-                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold ${getSeverityColor(alert.severity)}`}
-                            >
-                                {alert.severity.toUpperCase()}
-                            </span>
+                            <SeverityBadge severity={alert.severity} />
 
                             {/* Status Badge */}
-                            <span
-                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold ${getStatusColor(alert.status)}`}
-                            >
-                                {alert.status.charAt(0).toUpperCase() + alert.status.slice(1)}
-                            </span>
+                            <StatusBadge status={alert.status} />
 
                             {/* Separator */}
                             <div className="h-1 w-1 rounded-full bg-border" />

@@ -229,6 +229,11 @@ Fetch alert details by ID and render:
 - **Loaders**: Consistent `Loader2` spinner.
 - **Toast Notifications**: `sonner` library used for action feedback (acknowledgment success/error).
 - **Contextual 404s**: User gets specific feedback on *why* they are seeing an error (Bad ID vs Bad URL).
+- **Centralized Styling Config**:
+  - `SEVERITY_CONFIG` and `STATUS_CONFIG` in `src/utils/alerts.ts` acts as the single source of truth for all metadata styling (badges, strips, icons).
+  - Ensures consistency between `FiltersBar`, `AlertsList`, and `DetailsPage`.
+- **Reusable Badge Components**:
+  - `SeverityBadge` and `StatusBadge` encapsulate rendering logic, reducing duplication.
 
 ---
 
@@ -265,6 +270,7 @@ Fetch alert details by ID and render:
 - **`FiltersBar`**: Controlled component receiving state from `InboxPage` (via store).
 - **`AcknowledgeButton`**: Receives `onAcknowledge` callback. Shows loading state when `isLoading` prop is true.
 - **`NotFoundState`**: Reusable component for both generic and specific 404s.
+- **`Badges`**: `SeverityBadge` and `StatusBadge` for consistent metadata display.
 
 ### Data Layer
 ```typescript

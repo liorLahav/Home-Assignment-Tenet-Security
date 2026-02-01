@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Search, Check, XCircle, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react';
 import type { Severity } from '../types/alerts';
+import { SEVERITY_CONFIG } from '../utils/alerts';
 import { twMerge } from 'tailwind-merge';
 
 interface FiltersBarProps {
@@ -15,13 +16,6 @@ interface FiltersBarProps {
   onSortChange: (sort: 'createdAt' | 'severity', order: 'asc' | 'desc') => void;
   onClear: () => void;
 }
-
-const SEVERITY_OPTIONS: { value: Severity; color: string; ring: string }[] = [
-  { value: 'low', color: 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20', ring: 'ring-blue-500/40' },
-  { value: 'medium', color: 'bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20', ring: 'ring-yellow-500/40' },
-  { value: 'high', color: 'bg-orange-500/10 text-orange-400 hover:bg-orange-500/20', ring: 'ring-orange-500/40' },
-  { value: 'critical', color: 'bg-red-500/10 text-red-400 hover:bg-red-500/20', ring: 'ring-red-500/40' },
-];
 
 export const FiltersBar: React.FC<FiltersBarProps> = ({
   severity,
@@ -108,39 +102,48 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Severity:</label>
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-2">
               <div className="flex gap-2">
-                {SEVERITY_OPTIONS.slice(0, 2).map((opt) => {
-                  const isSelected = severity.includes(opt.value);
+                {(['low', 'medium'] as Severity[]).map((sev) => {
+                  const config = SEVERITY_CONFIG[sev];
+                  const isSelected = severity.includes(sev);
                   return (
                     <button
-                      key={opt.value}
-                      onClick={() => toggleSeverity(opt.value)}
+                      key={sev}
+                      onClick={() => toggleSeverity(sev)}
                       className={twMerge(
                         'group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200',
-                        opt.color,
-                        isSelected ? `ring-2 ${opt.ring} scale-105` : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0'
+                        // Reuse badge style but ensure hover effects
+                        config.style.badge,
+                        'hover:brightness-110', // Generic hover effect instead of hardcoded
+                        isSelected
+                          ? 'ring-2 ring-offset-1 ring-offset-card scale-105'
+                          : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0 ring-1 ring-transparent'
                       )}
                     >
                       {isSelected && <Check className="h-3 w-3" />}
-                      <span className="capitalize">{opt.value}</span>
+                      <span className="capitalize">{config.label}</span>
                     </button>
                   );
                 })}
               </div>
               <div className="flex gap-2">
-                {SEVERITY_OPTIONS.slice(2).map((opt) => {
-                  const isSelected = severity.includes(opt.value);
+                {(['high', 'critical'] as Severity[]).map((sev) => {
+                  const config = SEVERITY_CONFIG[sev];
+                  const isSelected = severity.includes(sev);
                   return (
                     <button
-                      key={opt.value}
-                      onClick={() => toggleSeverity(opt.value)}
+                      key={sev}
+                      onClick={() => toggleSeverity(sev)}
                       className={twMerge(
                         'group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200',
-                        opt.color,
-                        isSelected ? `ring-2 ${opt.ring} scale-105` : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0'
+                        config.style.badge,
+                        'hover:brightness-110',
+                        isSelected
+                          ? 'ring-2 ring-offset-1 ring-offset-card scale-105'
+                          : 'opacity-70 hover:opacity-100 grayscale-[0.3] hover:grayscale-0 ring-1 ring-transparent'
                       )}
                     >
                       {isSelected && <Check className="h-3 w-3" />}
-                      <span className="capitalize">{opt.value}</span>
+                      <span className="capitalize">{config.label}</span>
                     </button>
                   );
                 })}

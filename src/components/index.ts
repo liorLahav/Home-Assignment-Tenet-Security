@@ -12,3 +12,4 @@ export {
   NotFoundState,
   SuccessState,
 } from './StateMessages';
+export { SeverityBadge, StatusBadge } from './Badges';

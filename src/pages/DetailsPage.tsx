@@ -7,8 +7,10 @@ import {
   LoadingState,
   ErrorState,
   NotFoundState,
+  SeverityBadge,
+  StatusBadge,
 } from '../components';
-import { formatActor, getSeverityColor, getStatusColor } from '../utils/alerts';
+import { formatActor } from '../utils/alerts';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { alertService } from '../api';
@@ -72,16 +74,8 @@ export const DetailsPage: React.FC = () => {
                 <p className="mt-2 text-muted-foreground">{details.summary}</p>
               </div>
               <div className="ml-4 flex gap-2">
-                <span
-                  className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${getSeverityColor(details.severity)}`}
-                >
-                  {details.severity.charAt(0).toUpperCase() + details.severity.slice(1)}
-                </span>
-                <span
-                  className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${getStatusColor(details.status)}`}
-                >
-                  {details.status.charAt(0).toUpperCase() + details.status.slice(1)}
-                </span>
+                <SeverityBadge severity={details.severity} />
+                <StatusBadge status={details.status} />
               </div>
             </div>
 
