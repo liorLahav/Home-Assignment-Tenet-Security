@@ -114,10 +114,10 @@ export function getStatusLabel(status: 'open' | 'acknowledged'): string {
  */
 export function getSeverityColor(severity: Severity): string {
   const colors: Record<Severity, string> = {
-    low: 'bg-blue-100 text-blue-800',
-    medium: 'bg-yellow-100 text-yellow-800',
-    high: 'bg-orange-100 text-orange-800',
-    critical: 'bg-red-100 text-red-800',
+    low: 'bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/20',
+    medium: 'bg-yellow-500/10 text-yellow-400 ring-1 ring-yellow-500/20',
+    high: 'bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/20',
+    critical: 'bg-red-500/10 text-red-400 ring-1 ring-red-500/20',
   };
   return colors[severity];
 }
@@ -127,6 +127,6 @@ export function getSeverityColor(severity: Severity): string {
  */
 export function getStatusColor(status: 'open' | 'acknowledged'): string {
   return status === 'open'
-    ? 'bg-green-100 text-green-800'
-    : 'bg-gray-100 text-gray-800';
+    ? 'bg-green-500/10 text-green-400 ring-1 ring-green-500/20'
+    : 'bg-slate-500/10 text-slate-400 ring-1 ring-slate-500/20';
 }

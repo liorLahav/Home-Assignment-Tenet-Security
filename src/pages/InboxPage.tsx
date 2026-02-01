@@ -81,11 +81,16 @@ export const InboxPage: React.FC = () => {
     navigate(`/alerts/${alertId}${queryString ? `?${queryString}` : ''}`);
   };
 
+  const handleClear = () => {
+    setParams({});
+  };
+
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Alerts</h1>
-        <p className="mt-2 text-gray-600">Review and manage security alerts</p>
+        <h1 className="text-3xl font-bold text-foreground tracking-tight">Alerts</h1>
+        <p className="mt-2 text-muted-foreground">Review and manage security alerts</p>
       </div>
 
       {/* Filters */}
@@ -96,10 +101,12 @@ export const InboxPage: React.FC = () => {
         onSeverityChange={handleSeverityChange}
         onStatusChange={handleStatusChange}
         onSearchChange={handleSearchChange}
+        onClear={handleClear}
       />
 
+
       {/* Content */}
-      <div className="rounded-lg bg-white shadow">
+      <div className="rounded-lg bg-card shadow-lg shadow-black/20 border border-border">
         {loading ? (
           <LoadingState message="Loading alerts..." />
         ) : error ? (
@@ -124,7 +131,7 @@ export const InboxPage: React.FC = () => {
 
       {/* Info */}
       {!loading && !error && sorted.length > 0 && (
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-muted-foreground">
           Showing {sorted.length} of {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
         </div>
       )}

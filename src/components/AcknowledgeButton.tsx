@@ -41,11 +41,10 @@ export const AcknowledgeButton: React.FC<AcknowledgeButtonProps> = ({
       <button
         onClick={handleAcknowledge}
         disabled={isDisabled}
-        className={`inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium text-white transition-colors ${
-          isDisabled
-            ? 'cursor-not-allowed bg-gray-400'
-            : 'bg-green-600 hover:bg-green-700'
-        }`}
+        className={`inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium transition-colors ${isDisabled
+            ? 'cursor-not-allowed bg-muted text-muted-foreground'
+            : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20'
+          }`}
       >
         {loading && <LoadingState message="" />}
         {alert.status === 'acknowledged'

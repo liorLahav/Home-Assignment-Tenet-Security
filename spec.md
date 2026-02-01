@@ -88,16 +88,25 @@ Rationale: query params provide a single source of truth for the inbox view and 
 
 #### Display
 Render a table/list with the following columns:
-- Severity
+- Severity (Sortable)
 - Title
 - Status
 - Agent (`actor.agentName`)
 - Environment (`actor.environment`)
-- Created time (`createdAt`, formatted)
+- Created time (`createdAt`, formatted, Sortable)
 
 Additional elements:
 - Summary preview
 - Evidence count indicator
+- **Filters Bar**:
+  - Top row: Search input (full width)
+  - Bottom row: Filters (Status, Severity) horizontally aligned, with Clear button vertically centered.
+
+#### Visual Theme
+- **Cyber Security Theme**:
+  - Dark Mode: Dark slate background, light text.
+  - Neon Accents: Neon green for active states, primary actions, and highlights.
+  - High contrast and tech-oriented styling.
 
 #### Filtering
 - Severity: multi-select
@@ -114,9 +123,8 @@ Additional elements:
 - User-selectable sort:
   - `createdAt`
   - `severity`
+- **Severity sorting**: supported (Low < Medium < High < Critical)
 - Active sort is visually indicated
-
-Severity ordering:
 `low < medium < high < critical`
 
 #### Required UI States

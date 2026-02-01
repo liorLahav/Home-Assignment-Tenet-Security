@@ -36,7 +36,7 @@ export const DetailsPage: React.FC = () => {
       {/* Back Button */}
       <button
         onClick={handleBack}
-        className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium"
+        className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Alerts
@@ -54,11 +54,11 @@ export const DetailsPage: React.FC = () => {
       ) : (
         <div className="space-y-6">
           {/* Header */}
-          <div className="rounded-lg bg-white p-6 shadow">
+          <div className="rounded-lg bg-card p-6 shadow-lg shadow-black/20 border border-border">
             <div className="mb-4 flex items-start justify-between">
               <div className="flex-1">
-                <h1 className="text-3xl font-bold text-gray-900">{details.title}</h1>
-                <p className="mt-2 text-gray-600">{details.summary}</p>
+                <h1 className="text-3xl font-bold text-foreground text-glow">{details.title}</h1>
+                <p className="mt-2 text-muted-foreground">{details.summary}</p>
               </div>
               <div className="ml-4 flex gap-2">
                 <span
@@ -75,14 +75,14 @@ export const DetailsPage: React.FC = () => {
             </div>
 
             {/* Metadata */}
-            <div className="grid grid-cols-2 gap-4 border-t border-gray-200 pt-4">
+            <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
               <div>
-                <p className="text-sm text-gray-500">Agent</p>
-                <p className="font-medium text-gray-900">{formatActor(details.actor)}</p>
+                <p className="text-sm text-muted-foreground">Agent</p>
+                <p className="font-medium text-foreground">{formatActor(details.actor)}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Created</p>
-                <p className="font-medium text-gray-900">
+                <p className="text-sm text-muted-foreground">Created</p>
+                <p className="font-medium text-foreground">
                   {new Date(details.createdAt).toLocaleString()}
                 </p>
               </div>
@@ -90,8 +90,8 @@ export const DetailsPage: React.FC = () => {
           </div>
 
           {/* Evidence */}
-          <div className="rounded-lg bg-white p-6 shadow">
-            <h2 className="mb-4 text-xl font-bold text-gray-900">
+          <div className="rounded-lg bg-card p-6 shadow-lg shadow-black/20 border border-border">
+            <h2 className="mb-4 text-xl font-bold text-foreground">
               Evidence ({details.evidence.length})
             </h2>
             <EvidenceList evidence={details.evidence} />
@@ -99,8 +99,8 @@ export const DetailsPage: React.FC = () => {
 
           {/* Acknowledge */}
           {details.status === 'open' && (
-            <div className="rounded-lg bg-white p-6 shadow">
-              <h2 className="mb-4 text-lg font-bold text-gray-900">Actions</h2>
+            <div className="rounded-lg bg-card p-6 shadow-lg shadow-black/20 border border-border">
+              <h2 className="mb-4 text-lg font-bold text-foreground">Actions</h2>
               <AcknowledgeButton
                 alert={details}
                 onSuccess={handleAcknowledgeSuccess}
@@ -109,8 +109,8 @@ export const DetailsPage: React.FC = () => {
           )}
 
           {details.status === 'acknowledged' && (
-            <div className="rounded-lg bg-gray-50 p-4 text-center">
-              <p className="text-gray-600">This alert has been acknowledged.</p>
+            <div className="rounded-lg bg-muted/30 p-4 text-center border border-border">
+              <p className="text-muted-foreground">This alert has been acknowledged.</p>
             </div>
           )}
         </div>
