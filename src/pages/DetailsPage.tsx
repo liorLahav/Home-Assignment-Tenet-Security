@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAlertDetails } from '../hooks/useAlertDetails';
 import {
   EvidenceList,
@@ -10,25 +10,34 @@ import {
 } from '../components';
 import { formatActor, getSeverityColor, getStatusColor } from '../utils/alerts';
 import { ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
+import { alertService } from '../api';
 
 export const DetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const { details, loading, error, refetch } = useAlertDetails(id);
+  const [isAcknowledging, setIsAcknowledging] = React.useState(false);
 
   if (!id) {
     return <NotFoundState />;
   }
 
-  const backLink = `/alerts${params.toString() ? `?${params.toString()}` : ''}`;
-
   const handleBack = () => {
-    navigate(backLink);
+    navigate('/alerts');
   };
 
-  const handleAcknowledgeSuccess = () => {
-    refetch();
+  const handleAcknowledge = async () => {
+    if (!id) return;
+    setIsAcknowledging(true);
+    try {
+      await alertService.acknowledgeAlert(id);
+      toast.success(`Alert ${id} acknowledged`);
+      navigate('/alerts');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to acknowledge alert');
+      setIsAcknowledging(false);
+    }
   };
 
   return (
@@ -103,7 +112,8 @@ export const DetailsPage: React.FC = () => {
               <h2 className="mb-4 text-lg font-bold text-foreground">Actions</h2>
               <AcknowledgeButton
                 alert={details}
-                onSuccess={handleAcknowledgeSuccess}
+                onAcknowledge={handleAcknowledge}
+                isLoading={isAcknowledging}
               />
             </div>
           )}

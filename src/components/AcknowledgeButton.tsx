@@ -1,57 +1,51 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { Alert } from '../types/alerts';
-import { alertService } from '../api';
-import { ErrorState, LoadingState } from './StateMessages';
+import { CheckCircle, ShieldCheck, Loader2 } from 'lucide-react';
+import { twMerge } from 'tailwind-merge';
 
 interface AcknowledgeButtonProps {
   alert: Alert;
-  onSuccess: () => void;
+  onAcknowledge: () => void;
+  isLoading?: boolean;
 }
 
 export const AcknowledgeButton: React.FC<AcknowledgeButtonProps> = ({
   alert,
-  onSuccess,
+  onAcknowledge,
+  isLoading = false,
 }) => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleAcknowledge = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      await alertService.acknowledgeAlert(alert.id);
-      onSuccess();
-    } catch (err: any) {
-      setError(err.message || 'Failed to acknowledge alert');
-      setLoading(false);
-    }
-  };
-
-  const isDisabled = alert.status === 'acknowledged' || loading;
+  const isDisabled = alert.status === 'acknowledged' || isLoading;
 
   return (
-    <div className="space-y-3">
-      {error && (
-        <ErrorState
-          message={error}
-          onRetry={handleAcknowledge}
-        />
-      )}
+    <div className="space-y-3 w-full">
       <button
-        onClick={handleAcknowledge}
+        onClick={onAcknowledge}
         disabled={isDisabled}
-        className={`inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium transition-colors ${isDisabled
-            ? 'cursor-not-allowed bg-muted text-muted-foreground'
-            : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20'
-          }`}
+        className={twMerge(
+          "relative flex w-full items-center justify-center gap-3 rounded-xl px-8 py-4 text-base font-bold tracking-wide transition-all duration-200",
+          isLoading
+            ? "cursor-wait bg-blue-500 text-white shadow-lg shadow-blue-500/30 border border-blue-400/20"
+            : alert.status === 'acknowledged'
+            ? "cursor-not-allowed bg-muted text-muted-foreground"
+            : "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:scale-[1.01] active:scale-[0.99] border border-blue-400/20"
+        )}
       >
-        {loading && <LoadingState message="" />}
-        {alert.status === 'acknowledged'
-          ? '✓ Acknowledged'
-          : loading
-            ? 'Acknowledging...'
-            : 'Acknowledge'}
+        {isLoading ? (
+          <>
+            <Loader2 className="h-6 w-6 animate-spin" />
+            Processing...
+          </>
+        ) : alert.status === 'acknowledged' ? (
+          <>
+            <ShieldCheck className="h-6 w-6" />
+            Alert Acknowledged
+          </>
+        ) : (
+          <>
+            <CheckCircle className="h-6 w-6" />
+            Acknowledge Alert
+          </>
+        )}
       </button>
     </div>
   );

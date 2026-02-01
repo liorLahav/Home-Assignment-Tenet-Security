@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import type { Severity } from '../types/alerts';
 import { useAlerts } from '../hooks/useAlerts';
 import {
@@ -11,78 +11,46 @@ import {
 } from '../components';
 import { filterAlerts, sortAlerts, type SortKey } from '../utils/alerts';
 
+import { useAlertsStore } from '../stores/useAlertsStore';
+
 export const InboxPage: React.FC = () => {
-  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { alerts, loading, error, refetch } = useAlerts();
 
-  // Parse query params
-  const severity = (params.getAll('severity') || []) as Severity[];
-  const status = (params.get('status') || 'all') as 'all' | 'open' | 'acknowledged';
-  const q = params.get('q') || '';
-  const sort = (params.get('sort') || 'createdAt') as SortKey;
-  const order = (params.get('order') || 'desc') as 'asc' | 'desc';
+  // Global state for filters and sorting
+  const {
+    severity, status, q, sort, order,
+    setSeverity, setStatus, setQ, setSort, setOrder, reset
+  } = useAlertsStore();
 
   // Apply filters and sorting
   const filtered = filterAlerts(alerts, { severity, status, q });
   const sorted = sortAlerts(filtered, sort, order);
 
-  // Update URL params
-  const updateParams = (newParams: Record<string, any>) => {
-    const updated = new URLSearchParams();
-
-    // Severity (multi-value)
-    if (newParams.severity?.length) {
-      newParams.severity.forEach((s: string) => updated.append('severity', s));
-    }
-
-    // Status
-    if (newParams.status && newParams.status !== 'all') {
-      updated.set('status', newParams.status);
-    }
-
-    // Search
-    if (newParams.q) {
-      updated.set('q', newParams.q);
-    }
-
-    // Sort
-    if (newParams.sort) {
-      updated.set('sort', newParams.sort);
-    }
-
-    // Order
-    if (newParams.order && newParams.order !== 'desc') {
-      updated.set('order', newParams.order);
-    }
-
-    setParams(updated);
-  };
-
   // Event handlers
   const handleSeverityChange = (selected: Severity[]) => {
-    updateParams({ severity: selected, status, q, sort, order });
+    setSeverity(selected);
   };
 
   const handleStatusChange = (newStatus: 'all' | 'open' | 'acknowledged') => {
-    updateParams({ severity, status: newStatus, q, sort, order });
+    setStatus(newStatus);
   };
 
   const handleSearchChange = (newQ: string) => {
-    updateParams({ severity, status, q: newQ, sort, order });
+    setQ(newQ);
   };
 
   const handleSortChange = (newSort: SortKey, newOrder: 'asc' | 'desc') => {
-    updateParams({ severity, status, q, sort: newSort, order: newOrder });
+    setSort(newSort);
+    setOrder(newOrder);
   };
 
   const handleRowClick = (alertId: string) => {
-    const queryString = params.toString();
-    navigate(`/alerts/${alertId}${queryString ? `?${queryString}` : ''}`);
+    navigate(`/alerts/${alertId}`);
   };
 
   const handleClear = () => {
-    setParams({});
+    reset();
   };
 
 
@@ -119,9 +87,7 @@ export const InboxPage: React.FC = () => {
         ) : sorted.length === 0 ? (
           <EmptyState
             message="No alerts match your filters"
-            onClearFilters={() => {
-              setParams({});
-            }}
+            onClearFilters={handleClear}
           />
         ) : (
           <AlertsList

@@ -3,7 +3,6 @@
 ## 1. Overview
 The Alerts experience allows security analysts to review, filter, and triage alerts, inspect full details including evidence, and acknowledge alerts.  
 
-
 ---
 
 ## 2. Goals
@@ -11,11 +10,12 @@ The Alerts experience allows security analysts to review, filter, and triage ale
   - Structured list/table view
   - Filtering, search, and sorting
   - Explicit loading, error, and empty states
+  - **Persistent preferences**: Filters and sorting settings are saved automatically to local storage.
 - Provide an alert details view at `/alerts/:id` with:
   - Full alert information and evidence list
   - Acknowledge action for open alerts
   - Graceful handling of unknown IDs
-  - Stable back navigation that preserves inbox context
+  - Stable back navigation that preserves inbox context via global state.
 
 ---
 
@@ -30,6 +30,8 @@ The Alerts experience allows security analysts to review, filter, and triage ale
 The frontend consumes the following types and endpoints without deviation.
 
 ### Types
+Ref: `src/types/alerts.ts`
+
 - `Severity`: `"low" | "medium" | "high" | "critical"`
 - `AlertStatus`: `"open" | "acknowledged"`
 
@@ -66,19 +68,22 @@ The frontend consumes the following types and endpoints without deviation.
 
 ---
 
-## 6. Routing & URL State
+## 6. Routing & State Management
 
-### Inbox State in URL
-Inbox view state is encoded in query parameters to allow refresh-safe navigation and context preservation.
+### Global State (Zustand + LocalStorage)
+Inbox view state is managed via a global Zustand store and persisted to `localStorage` to allow refresh-safe navigation and context preservation without polluting the URL.
 
-Supported params:
-- `severity`: multi-value (`?severity=high&severity=critical`)
-- `status`: `all | open | acknowledged` (default: `all`)
-- `q`: search query (default: empty)
-- `sort`: `createdAt | severity` (default: `createdAt`)
-- `order`: `asc | desc` (default: `desc`)
+**Persisted State:**
+- `severity`: multi-value array
+- `status`: `all | open | acknowledged`
+- `q`: search query string
+- `sort`: `createdAt | severity`
+- `order`: `asc | desc`
 
-Rationale: query params provide a single source of truth for the inbox view and ensure correct behavior when navigating back from details.
+**Rationale:**
+- Keeps the URL clean (`/alerts`) while maintaining user context.
+- Allows users to navigate deep into details and back without losing their place.
+- Persists preferences across sessions / browsing contexts.
 
 ---
 
@@ -112,8 +117,8 @@ Additional elements:
   - Text: High contrast white (`#f8fafc`) for readability.
 
 #### Filtering
-- Severity: multi-select
-- Status: open / acknowledged / all
+- Severity: multi-select (checkboxes/pills)
+- Status: **Tabs** for All | Open | Ack'd
 - Filters combine using AND logic across groups
 
 #### Search
@@ -154,21 +159,28 @@ Fetch alert details by ID and render:
 
 #### Evidence Rendering
 - Each evidence item shows:
-  - kind
+  - kind (with specific icon and color)
   - timestamp
-  - snippet
+  - snippet (formatted code block)
+- Visual Distinction:
+  - `tool_call`: Terminal icon, distinctive color
+  - `http`: Globe icon, distinctive color
+  - `file`: File icon, distinctive color
 - Empty evidence list renders an explicit empty state
 
 #### Acknowledge Action
 - Available only when status is `open`
 - When status is `acknowledged`, the action is visibly disabled
-- Non-optimistic update:
-  - show loading state on click
-  - update status on success
-  - surface error if request fails
+- **Loading State with Redirect**:
+  - On click: button shows loading spinner.
+  - On success:
+    1. Toast notification appears: "Alert {id} acknowledged".
+    2. User is redirected to `/alerts` inbox.
+  - On failure: toast error message appears, user remains on page to retry.
 
 #### Navigation
-- Back navigation returns to inbox with preserved query params
+- Back navigation returns to inbox.
+- Inbox state (filters/sort) is preserved via global store.
 
 #### Edge Cases
 - Unknown or missing ID renders a 404-style message with a link back to inbox
@@ -181,27 +193,30 @@ Fetch alert details by ID and render:
 
 ### Architecture
 - Route-level pages:
-  - `AlertsInboxPage`
-  - `AlertDetailsPage`
+  - `InboxPage`
+  - `DetailsPage`
 - Shared components:
-  - `AlertsTable`
+  - `AlertsList` (Card based)
   - `FiltersBar`
   - `EvidenceList`
   - `AcknowledgeButton`
+  - `LoadingState` / `ErrorState` / `EmptyState`
 
 ### Data Layer
 - API abstraction:
   - `getAlerts`
   - `getAlertDetails(id)`
-  - `ackAlert(id)`
+  - `acknowledgeAlert(id)`
 
 ### State & Data Flow
-- Request state (loading/error/retry) handled via a query layer
-- Inbox filters/sort/search derived from URL query params
-- Filter/sort/search implemented as pure functions to remain testable
+- Request state (loading/error/retry) handled via custom hooks (`useAlerts`, `useAlertDetails`).
+- Inbox filters/sort/search managed by **Zustand Store** (`useAlertsStore`).
+- Filter/sort/search logic implemented as pure functions for testability.
 
-Decision:
-- Use a query-caching approach (e.g., React Query) for predictable async behavior and retries.
+### UI/UX Enhancements
+- **Global Persistence**: Users don't lose context when refreshing or navigating.
+- **Loaders**: Consistent `Loader2` spinner.
+- **Toast Notifications**: `sonner` library used for action feedback (acknowledgment success/error).
 
 ---
 
@@ -211,8 +226,8 @@ Decision:
 
 | State | Condition | Rendering | User Action |
 |-------|-----------|-----------|-------------|
-| **Loading** | Initial fetch or filter applied | Skeleton placeholder rows | None; await completion |
-| **Success** | Alerts fetched and available | Populated table with sortable headers | Interact: filter, search, sort, click row |
+| **Loading** | Initial fetch or filter applied | `LoadingState` component: animated spinner + "Loading alerts..." message | None; await completion |
+| **Success** | Alerts fetched and available | Populated list | Interact: filter, search, sort, click card |
 | **Empty** | Success but no alerts match current filters | "No alerts match your filters" message with option to clear filters | Clear filters or modify search |
 | **Error** | Network/API error | Error message + **Retry** button | Click retry or modify filters |
 
@@ -220,7 +235,7 @@ Decision:
 
 | State | Condition | Rendering | User Action |
 |-------|-----------|-----------|-------------|
-| **Loading** | Fetching alert details by ID | Skeleton placeholders for title, summary, evidence list | None; await completion |
+| **Loading** | Fetching alert details by ID | `LoadingState` component: animated spinner + "Loading alert details..." | None; await completion |
 | **Success** | Alert details and evidence fetched | Full alert info + evidence list + acknowledge button (if open) | Review, acknowledge (if open), navigate back |
 | **Not Found** | Alert ID does not exist (404) | 404-style message: "Alert not found" + link back to inbox | Click back to inbox |
 | **Error** | Network/API failure | Error message + **Retry** button | Click retry or navigate back |
@@ -230,14 +245,13 @@ Decision:
 ## 10. Component Architecture
 
 ### Page Components
-- **`InboxPage`** (`/alerts`): Owns filter state, manages query params, delegates to `AlertsTable` and `FiltersBar`
-- **`DetailsPage`** (`/alerts/:id`): Fetches alert by ID, displays full details, manages acknowledge flow, handles 404
+- **`InboxPage`** (`/alerts`): Subscribes to `useAlertsStore` for filter state. Fetches data via `useAlerts`.
+- **`DetailsPage`** (`/alerts/:id`): Fetches alert by ID via `useAlertDetails`. Handles acknowledge action (call API -> Toast -> Redirect).
 
 ### Shared Components
-- **`AlertsTable`**: Renders sortable, filterable table from alert data; no state responsibility
-- **`FiltersBar`**: Multi-select severity dropdown, status radio buttons, search input; passes changes to parent
-- **`EvidenceList`**: Renders evidence items (kind, timestamp, snippet); handles empty state
-- **`AcknowledgeButton`**: Non-optimistic flow (loading → success/error); disabled when status !== "open"
+- **`AlertsList`**: Renders list of Alert Cards.
+- **`FiltersBar`**: Controlled component receiving state from `InboxPage` (via store).
+- **`AcknowledgeButton`**: Receives `onAcknowledge` callback. Shows loading state when `isLoading` prop is true.
 
 ### Data Layer
 ```typescript
@@ -249,7 +263,6 @@ async ackAlert(id: string): Promise<Alert | error>
 // Pure utility functions (testable)
 filterAndSearchAlerts(alerts: Alert[], filters: FilterState): Alert[]
 sortAlerts(alerts: Alert[], sortKey: 'createdAt' | 'severity', order: 'asc' | 'desc'): Alert[]
-matchesSeverityOrder(sev: Severity): number // for sorting
 ```
 
 ---
@@ -259,118 +272,35 @@ matchesSeverityOrder(sev: Severity): number // for sorting
 ### Scope
 - **Unit tests only** using Jest + React Testing Library
 - **Behavioral focus**: Test what users experience, not implementation
-- **Avoid snapshots**: Assert on DOM behavior and state changes
 
-### Test Categories (Exactly 3 Tests Required)
+### Test Categories
 
 #### Test 1: Inbox Filtering & Search (AND Logic)
 **Setup**: 5 sample alerts with mixed severities, statuses, agents  
-**Scenario**: 
-- Apply severity filter: `high, critical` → status filter: `open` → search: `deploy`
 **Assert**:
 - Only alerts with (severity = high OR critical) AND (status = open) AND (title or agentName contains "deploy") render
-- Validates: AND logic across groups, case-insensitive search, multiple severity selection
-
-**Example**:
-```typescript
-it('combines severity, status, and search filters with AND logic', () => {
-  render(<InboxPage />);
-  // Apply filters
-  // Assert only matching alert renders
-});
-```
 
 #### Test 2: Sorting & Active Sort Indicator
 **Setup**: Multiple alerts with different `createdAt` and `severity` values  
-**Scenario**:
-- Default sort: newest first (createdAt desc)
-- Click severity column header → alerts sort by severity (low → high)
-- Visual indicator (arrow/highlight) shows active sort
 **Assert**:
 - Alerts reorder correctly
-- Active sort column is visually distinguished
 - Severity order respected: low < medium < high < critical
 
-#### Test 3: Acknowledge Action State Transition
+#### Test 3: Acknowledge Logic
 **Setup**: Alert with status `open`  
-**Scenario**:
-1. User clicks Acknowledge button
-2. Loading state visible
-3. API returns success (status → "acknowledged")
-4. Button becomes disabled
 **Assert**:
 - Loading spinner visible during request
-- Status updated in UI
-- Button disabled and visually distinct
-- Handles error: shows error message, button remains clickable for retry
+- Toast appears on success
+- Redirect occurs (mocked navigation)
 
 ---
 
-## 12. Query Param Schema & Examples
-
-### Inbox Query Parameters
-| Param | Type | Values | Default | Example |
-|-------|------|--------|---------|---------|
-| `severity` | multi-value | low, medium, high, critical | (all) | `?severity=high&severity=critical` |
-| `status` | single | all, open, acknowledged | all | `?status=open` |
-| `q` | string | any | (empty) | `?q=deploy` |
-| `sort` | single | createdAt, severity | createdAt | `?sort=severity` |
-| `order` | single | asc, desc | desc | `?order=asc` |
-
-### Example URLs
-- **All open critical/high alerts, newest first**: `/alerts?severity=critical&severity=high&status=open&order=desc`
-- **Search with filter**: `/alerts?q=agent&severity=medium`
-- **Sort by severity**: `/alerts?sort=severity&order=asc`
-- **Unfiltered (default)**: `/alerts` (all alerts, newest first)
-
-### Navigation Example
-User on details page (`/alerts/alrt_001?severity=high&status=open`) clicks back → returns to `/alerts?severity=high&status=open` with filters preserved
-
----
-
-## 13. Filter Logic (AND Semantics)
-
-Pseudo-code for combined filters:
-```typescript
-const filtered = alerts.filter(alert =>
-  // Severity group: match if selected severity included OR no severities selected
-  (selectedSeverities.length === 0 || selectedSeverities.includes(alert.severity)) &&
-  // Status group: match if status selected OR status = "all"
-  (statusFilter === "all" || statusFilter === alert.status) &&
-  // Search group: match if search query in title or agentName (case-insensitive)
-  (searchQuery === "" || 
-    alert.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    alert.actor.agentName.toLowerCase().includes(searchQuery.toLowerCase()))
-);
-```
-
----
-
-## 14. Assumptions & Trade-offs
+## 12. Assumptions & Trade-offs
 
 | Assumption | Rationale |
 |-----------|-----------|
-| **Non-optimistic acknowledge** | Ensures status always reflects server truth; simpler logic; better for critical actions |
-| **Query params for state** | Enables bookmarkable URLs, safe refresh, browser back button works correctly |
-| **Mocked API with static data** | No backend dependency; focus on UI behavior; simulate loading/error states deterministically |
-| **Severity order fixed** | Security context: critical > high > medium > low; no user customization needed |
-| **No pagination** | Small dataset; all alerts fit in one view; simpler UX |
-| **Evidence list never paginated** | Evidence count is typically small; better UX to show all |
-
----
-
-## 15. Acceptance Criteria
-
-Your implementation is done when:
-
-1. ✅ Inbox displays table with: Severity, Title, Status, Agent, Environment, Created time
-2. ✅ Filters combine with AND logic; search is case-insensitive
-3. ✅ Sorting works; active sort visually indicated; severity order respected
-4. ✅ Loading, error (with retry), empty states all functional
-5. ✅ Details page loads by ID; handles unknown IDs gracefully (404 message + back link)
-6. ✅ Acknowledge button works when open; disabled when acknowledged
-7. ✅ Back from details preserves inbox filters/sort via query params
-8. ✅ No dead or misleading clickable elements
-9. ✅ Code is typed (no `any`), readable, minimal duplication
-10. ✅ 2–3 meaningful Jest + React Testing Library tests pass
-
+| **Non-optimistic acknowledge** | Ensures status always reflects server truth; redirect flow confirms action completion clearly to user. |
+| **Global Store for state** | Cleaner URL, persist preferences across sessions. |
+| **Mocked API with static data** | No backend dependency; focus on UI behavior. |
+| **Severity order fixed** | Security context: critical > high > medium > low. |
+| **No pagination** | Small dataset; all alerts fit in one view. |

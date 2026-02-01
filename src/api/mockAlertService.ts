@@ -56,6 +56,12 @@ export class MockAlertService implements IAlertService {
 
       // Mutate in-memory state
       alert.status = 'acknowledged';
+
+      // Also update the details view which is a separate object in mock data
+      if (mockAlertDetails[id]) {
+        mockAlertDetails[id].status = 'acknowledged';
+      }
+
       return this._deepCopy(alert);
     });
   }

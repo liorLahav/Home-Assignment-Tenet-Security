@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Search, Check, XCircle, ArrowUpDown, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Search, Check, XCircle, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react';
 import type { Severity } from '../types/alerts';
 import { twMerge } from 'tailwind-merge';
 
