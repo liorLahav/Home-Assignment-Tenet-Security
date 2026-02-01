@@ -1,4 +1,4 @@
-import type { Alert, AlertDetails, Evidence } from '../types/alerts';
+import type { Alert, AlertDetails, Evidence, Severity } from '../types/alerts';
 
 // Mock Data: 7 alerts with complete variance
 const alerts: Alert[] = [
@@ -74,6 +74,23 @@ const alerts: Alert[] = [
   },
 ];
 
+// Generate 25 more mock alerts for pagination testing
+const generatedAlerts: Alert[] = Array.from({ length: 25 }, (_, i) => {
+  const id = `ALT-GENERATED-${i + 1}`;
+  return {
+    id,
+    title: `Simulated Alert #${i + 1}`,
+    severity: ['low', 'medium', 'high', 'critical'][Math.floor(Math.random() * 4)] as Severity,
+    status: Math.random() > 0.3 ? 'open' : 'acknowledged',
+    createdAt: new Date(Date.now() - (i + 1) * 24 * 60 * 60 * 1000).toISOString(), // 1 day older each
+    actor: { agentName: `sim-agent-${i + 1}`, environment: 'prod' },
+    summary: `This is a simulated alert for testing pagination. Index: ${i + 1}`,
+    evidenceCount: Math.floor(Math.random() * 5),
+  };
+});
+
+const allAlerts = [...alerts, ...generatedAlerts];
+
 // Mock evidence data for each alert
 const evidenceByAlertId: Record<string, Evidence[]> = {
   'ALT-001': [
@@ -83,6 +100,7 @@ const evidenceByAlertId: Record<string, Evidence[]> = {
       snippet: 'Failed password for invalid user from 192.168.1.100 port 54321',
       timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000 + 100).toISOString(),
     },
+    // ... existing evidence
     {
       id: 'EVD-001-002',
       kind: 'log-entry',
@@ -97,6 +115,7 @@ const evidenceByAlertId: Record<string, Evidence[]> = {
     },
   ],
   'ALT-002': [
+    // ... existing evidence
     {
       id: 'EVD-002-001',
       kind: 'metric',
@@ -201,35 +220,22 @@ const evidenceByAlertId: Record<string, Evidence[]> = {
 };
 
 // Export mock data
-export const mockAlerts = alerts;
+export const mockAlerts = allAlerts;
 
 export const mockAlertDetails: Record<string, AlertDetails> = {
-  'ALT-001': {
-    ...alerts[0],
-    evidence: evidenceByAlertId['ALT-001'],
-  },
-  'ALT-002': {
-    ...alerts[1],
-    evidence: evidenceByAlertId['ALT-002'],
-  },
-  'ALT-003': {
-    ...alerts[2],
-    evidence: evidenceByAlertId['ALT-003'],
-  },
-  'ALT-004': {
-    ...alerts[3],
-    evidence: evidenceByAlertId['ALT-004'],
-  },
-  'ALT-005': {
-    ...alerts[4],
-    evidence: evidenceByAlertId['ALT-005'],
-  },
-  'ALT-006': {
-    ...alerts[5],
-    evidence: evidenceByAlertId['ALT-006'],
-  },
-  'ALT-007': {
-    ...alerts[6],
-    evidence: evidenceByAlertId['ALT-007'],
-  },
+  'ALT-001': { ...alerts[0], evidence: evidenceByAlertId['ALT-001'] },
+  'ALT-002': { ...alerts[1], evidence: evidenceByAlertId['ALT-002'] },
+  'ALT-003': { ...alerts[2], evidence: evidenceByAlertId['ALT-003'] },
+  'ALT-004': { ...alerts[3], evidence: evidenceByAlertId['ALT-004'] },
+  'ALT-005': { ...alerts[4], evidence: evidenceByAlertId['ALT-005'] },
+  'ALT-006': { ...alerts[5], evidence: evidenceByAlertId['ALT-006'] },
+  'ALT-007': { ...alerts[6], evidence: evidenceByAlertId['ALT-007'] },
+  // Map generated alerts to details (with empty evidence for now)
+  ...generatedAlerts.reduce((acc, alert) => ({
+    ...acc,
+    [alert.id]: {
+      ...alert,
+      evidence: []
+    }
+  }), {} as Record<string, AlertDetails>)
 };

@@ -20,7 +20,7 @@ export interface Alert {
 
 export interface Evidence {
   id: string;
-  kind: string;
+  kind: 'tool_call' | 'http' | 'file' | 'log-entry' | 'firewall-rule' | 'metric' | 'process-info' | 'trace' | 'recommendation' | 'certificate-info' | 'query' | 'explain-plan';
   snippet: string;
   timestamp: string; // ISO 8601
 }

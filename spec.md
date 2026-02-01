@@ -9,20 +9,20 @@ The Alerts experience allows security analysts to review, filter, and triage ale
 - Provide an alerts inbox at `/alerts` with:
   - Structured list/table view
   - Filtering, search, and sorting
+  - **Pagination**: Client-side pagination (10 items/page).
   - Explicit loading, error, and empty states
-  - **Persistent preferences**: Filters and sorting settings are saved automatically to local storage.
+  - **Persistent preferences**: Filters, sorting, and pagination settings are managed via URL query parameters for deep linking.
 - Provide an alert details view at `/alerts/:id` with:
   - Full alert information and evidence list
   - Acknowledge action for open alerts
   - Graceful handling of unknown IDs
-  - Stable back navigation that preserves inbox context via global state.
+  - Stable back navigation that preserves inbox context via URL state.
 
 ---
 
 ## 3. Non-Goals
 - Authentication or authorization
 - Real-time updates or polling
-- Pagination
 
 ---
 
@@ -76,9 +76,11 @@ Inbox view state is managed via **URL Query Parameters** to allow deep linking, 
 **Persisted State (in URL):**
 - `severity`: repeated param (e.g. `?severity=high&severity=critical`)
 - `status`: `all | open | acknowledged`
+- `status`: `all | open | acknowledged`
 - `q`: search query string
 - `sort`: `createdAt | severity`
 - `order`: `asc | desc`
+- `page`: current page number (default 1)
 
 **Rationale:**
 - **Deep Linking**: Users can bookmark or share specific views.
@@ -162,10 +164,14 @@ Fetch alert details by ID and render:
   - kind (with specific icon and color)
   - timestamp
   - snippet (formatted code block)
-- Visual Distinction:
-  - `tool_call`: Terminal icon, distinctive color
-  - `http`: Globe icon, distinctive color
-  - `file`: File icon, distinctive color
+- Visual Distinction (Semantic Coloring):
+  - `tool_call`: Indigo (Technical/System)
+  - `http`: Emerald (Network)
+  - `file`: Amber (Asset)
+  - `log-entry`: Slate
+  - `metric`: Cyan
+  - `certificate-info`: Pink
+  - ...and specific colors for all 12 supported kinds.
 - Empty evidence list renders an explicit empty state
 
 #### Acknowledge Action
@@ -209,9 +215,12 @@ A form located below the evidence list allows analysts to draft a suppression ru
 - **Submit Action**: Since no backend exists for rules, "Creating" the rule triggers a success toast ("Rule simulated") and logs the JSON to the console.
 
 #### UI Structure
-- **Container**: Distinct card/section style to separate it from alert details.
-- **Header**: "Draft Suppression Rule".
+- **Container**: Collapsible Card (Accordion style) to save space.
+  - **Collapsed**: Shows Header "Draft Suppression Rule".
+  - **Expanded**: Shows full form.
+- **Header**: "Draft Suppression Rule" with toggle chevron.
 - **Layout**: Grid layout for fields.
+- **Severity Dropdown**: Simplified labels (e.g., "High") without internal rank numbers.
 - **Validation State**: Submit button disabled if form is invalid.
 
 ---
@@ -247,7 +256,7 @@ A form located below the evidence list allows analysts to draft a suppression ru
 
 ### State & Data Flow
 - Request state (loading/error/retry) handled via custom hooks (`useAlerts`, `useAlertDetails`).
-- Inbox filters/sort/search managed by **Zustand Store** (`useAlertsStore`).
+- Inbox filters/sort/search/pagination managed by **URL Query Parameters** via `useQueryFilters`.
 - Filter/sort/search logic implemented as pure functions for testability.
 
 ### UI/UX Enhancements
@@ -288,12 +297,12 @@ A form located below the evidence list allows analysts to draft a suppression ru
 ## 10. Component Architecture
 
 ### Page Components
-- **`InboxPage`** (`/alerts`): Subscribes to `useAlertsStore` for filter state. Fetches data via `useAlerts`.
+- **`InboxPage`** (`/alerts`): Uses `useQueryFilters` for URL-synced state. Fetches data via `useAlerts`.
 - **`DetailsPage`** (`/alerts/:id`): Fetches alert by ID via `useAlertDetails`. Handles acknowledge action (call API -> Toast -> Redirect). Manages Conditional UI for 404s.
 
 ### Shared Components
 - **`AlertsList`**: Renders list of Alert Cards.
-- **`FiltersBar`**: Controlled component receiving state from `InboxPage` (via store).
+- **`FiltersBar`**: Controlled component receiving state from `InboxPage`.
 - **`AcknowledgeButton`**: Receives `onAcknowledge` callback. Shows loading state when `isLoading` prop is true.
 - **`NotFoundState`**: Reusable component for both generic and specific 404s.
 - **`Badges`**: `SeverityBadge` and `StatusBadge` for consistent metadata display.

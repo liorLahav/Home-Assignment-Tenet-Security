@@ -35,4 +35,22 @@
         background-color: var(--color-background);
         color: var(--color-foreground);
     }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@layer utilities {
+
+    /* Hide spin buttons for number inputs */
+    .no-spin::-webkit-inner-spin-button,
+    .no-spin::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .no-spin {
+        -moz-appearance: textfield;
+    }
 }

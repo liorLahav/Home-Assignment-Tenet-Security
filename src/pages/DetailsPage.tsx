@@ -106,10 +106,12 @@ export const DetailsPage: React.FC = () => {
             <EvidenceList evidence={details.evidence} />
           </div>
 
+          {/* Bonus: Draft Suppression Rule */}
+          <SuppressionRuleForm initialData={details} />
+
           {/* Acknowledge */}
           {details.status === 'open' && (
             <div className="rounded-lg bg-card p-6 shadow-lg shadow-black/20 border border-border">
-              <h2 className="mb-4 text-lg font-bold text-foreground">Actions</h2>
               <AcknowledgeButton
                 alert={details}
                 onAcknowledge={handleAcknowledge}
@@ -117,10 +119,6 @@ export const DetailsPage: React.FC = () => {
               />
             </div>
           )}
-
-
-          {/* Bonus: Draft Suppression Rule */}
-          <SuppressionRuleForm initialData={details} />
 
           {details.status === 'acknowledged' && (
             <div className="rounded-lg bg-muted/30 p-4 text-center border border-border">

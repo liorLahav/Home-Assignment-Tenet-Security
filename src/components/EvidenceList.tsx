@@ -20,17 +20,10 @@ const getEvidenceIcon = (kind: string) => {
   }
 };
 
+import { EVIDENCE_KIND_STYLES } from '../utils/evidenceStyles';
+
 const getEvidenceColor = (kind: string) => {
-  switch (kind) {
-    case 'tool_call':
-      return 'bg-purple-500/20 text-purple-300 ring-purple-500/50';
-    case 'http':
-      return 'bg-blue-500/20 text-blue-300 ring-blue-500/50';
-    case 'file':
-      return 'bg-emerald-500/20 text-emerald-300 ring-emerald-500/50';
-    default:
-      return 'bg-gray-500/20 text-gray-300 ring-gray-500/50';
-  }
+  return EVIDENCE_KIND_STYLES[kind as keyof typeof EVIDENCE_KIND_STYLES] || 'bg-gray-500/10 text-gray-400 ring-1 ring-gray-500/20';
 };
 
 const getEvidenceLabel = (kind: string) => {

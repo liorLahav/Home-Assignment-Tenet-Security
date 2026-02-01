@@ -1,73 +1,75 @@
-# React + TypeScript + Vite
+# Tenet Security Home Assignment: Alerts Inbox
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React-based alert triage interface for security analysts, featuring a filterable inbox, detailed alert views, and simulation of suppression rules.
 
-Currently, two official plugins are available:
+## 🚀 Getting Started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Prerequisites
+- Node.js (v18 or later recommended)
+- npm or yarn
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Installation
+```bash
+# Install dependencies
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Running the App
+```bash
+# Start development server
+npm run dev
 ```
+Open [http://localhost:5173](http://localhost:5173) to view the app.
+
+### Running Tests
+```bash
+# Run unit and component tests
+npm test
+```
+
+---
+
+## 🛠️ Features
+
+### Core Features
+- **Alerts Inbox** (`/alerts`): 
+  - Comprehensive list view with metadata.
+  - **Deep Linking**: Filters (Severity, Status) and Search are synced to URL for shareability.
+  - **Sorting**: Sort by Creation Time or Severity.
+- **Alert Details** (`/alerts/:id`): 
+  - Full context including formatted evidence lists.
+  - **Acknowledge Workflow**: Optimistic UI updates with toast notifications.
+  - **Stable Navigation**: "Back" button restores your exact inbox state (filters/page).
+
+### Bonus Challenge ⭐
+- **Draft Suppression Rule**: 
+  - A form on the details page allows drafting rules based on alert data.
+  - Includes **inline validation** and **real-time JSON preview**.
+
+---
+
+## 🏗️ Technical Decisions
+
+- **State Management**: 
+  - switched from `Zustand` to **URL Query Parameters** (`react-router-dom`) as the single source of truth for the Inbox. This ensures deep linking and browser history work natively.
+- **Styling**: 
+  - **Tailwind CSS** for utility-first styling.
+  - Consistent "Cyber Security" theme with dark mode defaults (`slate-900` bg).
+- **Testing**: 
+  - **Jest** + **React Testing Library** (`jsdom` environment) for robust component and logic testing.
+- **Mocking**: 
+  - `MockAlertService` simulates network latency and potential errors to test loading/error states.
+
+## 📂 Project Structure
+
+- `src/api` - Mock service and data types.
+- `src/components` - Reusable UI components (AlertsList, Badges, SuppressionRuleForm).
+- `src/hooks` - Custom hooks (`useQueryFilters`, `useAlerts`).
+- `src/pages` - Route-level components.
+- `src/utils` - Pure logic helpers (formatting, filtering).
+
+---
+
+## 📝 Deliverables
+- `SPEC.md`: Detailed architectural plan.
+- `QA.md`: Testing log and edge case verification.

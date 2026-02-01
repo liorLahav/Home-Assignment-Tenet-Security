@@ -10,8 +10,10 @@ const NETWORK_DELAY = 300; // milliseconds
  * Supports error simulation for testing
  */
 export class MockAlertService implements IAlertService {
-  private simulateError = false;
+  private simulateError = false; // Revert global error
   private errorCode: string | null = null;
+
+  // ...
 
   async getAlerts(): Promise<Alert[]> {
     return this._withNetworkDelay(async () => {

@@ -20,8 +20,8 @@ export const InboxPage: React.FC = () => {
 
   // Global state for filters and sorting (synced with URL)
   const {
-    severity, status, q, sort, order,
-    setSeverity, setStatus, setQ, setSort, setOrder, reset
+    severity, status, q, sort, order, page,
+    setSeverity, setStatus, setQ, setSortConfig, setPage, reset
   } = useQueryFilters();
 
   // Apply filters and sorting
@@ -42,8 +42,7 @@ export const InboxPage: React.FC = () => {
   };
 
   const handleSortChange = (newSort: SortKey, newOrder: 'asc' | 'desc') => {
-    setSort(newSort);
-    setOrder(newOrder);
+    setSortConfig(newSort, newOrder);
   };
 
   const handleRowClick = (alertId: string) => {
@@ -54,6 +53,20 @@ export const InboxPage: React.FC = () => {
     reset();
   };
 
+
+  // Pagination Logic
+  const ITEMS_PER_PAGE = 10;
+  const totalItems = sorted.length;
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+  // Removed redundant useQueryFilters call
+
+  // Ensure current page is valid
+  const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
+
+  const paginatedAlerts = sorted.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
@@ -91,19 +104,56 @@ export const InboxPage: React.FC = () => {
             onClearFilters={handleClear}
           />
         ) : (
-          <AlertsList
-            alerts={sorted}
-            onRowClick={handleRowClick}
-          />
+          <>
+            <AlertsList
+              alerts={paginatedAlerts}
+              onRowClick={handleRowClick}
+            />
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                <div className="text-sm text-muted-foreground">
+                  Showing <span className="font-medium">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> to <span className="font-medium">{Math.min(currentPage * ITEMS_PER_PAGE, totalItems)}</span> of <span className="font-medium">{totalItems}</span> results
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="rounded-md border border-border bg-card px-3 py-1 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Previous
+                  </button>
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                      /* Only show reasonable number of pages, but for this assignment, simple map is fine as mocking 20 items = 2 pages */
+                      <button
+                        key={p}
+                        onClick={() => setPage(p)}
+                        className={`h-8 w-8 rounded-md text-sm font-medium transition-colors ${currentPage === p
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                          }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => setPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="rounded-md border border-border bg-card px-3 py-1 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Info */}
-      {!loading && !error && sorted.length > 0 && (
-        <div className="text-sm text-muted-foreground">
-          Showing {sorted.length} of {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
-        </div>
-      )}
+      {/* Info - Old one removed as now integrated into pagination bar */}
     </div>
   );
 };
