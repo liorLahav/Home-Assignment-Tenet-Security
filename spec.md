@@ -30,7 +30,7 @@ The Alerts experience allows security analysts to review, filter, and triage ale
 The frontend consumes the following types and endpoints without deviation.
 
 ### Types
-Ref: `src/types/alerts.ts`
+Ref: `src/types/alerts.ts`, `src/api/interface.ts`
 
 - `Severity`: `"low" | "medium" | "high" | "critical"`
 - `AlertStatus`: `"open" | "acknowledged"`

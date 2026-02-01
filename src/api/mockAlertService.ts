@@ -1,4 +1,5 @@
-import type { IAlertService, APIError, Alert, AlertDetails } from '../types/alerts';
+import type { Alert, AlertDetails } from '../types/alerts';
+import type { IAlertService, APIError } from './interface';
 import { mockAlerts, mockAlertDetails } from './mockData';
 
 const NETWORK_DELAY = 300; // milliseconds

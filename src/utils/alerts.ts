@@ -1,14 +1,10 @@
-import type { Alert, Severity } from '../types/alerts';
+import type { Alert, Severity, FilterState } from '../types/alerts';
 
 /**
  * Filter alerts based on severity, status, and search query
  * Uses AND logic: all conditions must match
  */
-export interface FilterState {
-  severity: Severity[];
-  status: 'all' | 'open' | 'acknowledged';
-  q: string;
-}
+// Filter types imported from ../types/alerts
 
 export function filterAlerts(alerts: Alert[], filters: FilterState): Alert[] {
   return alerts.filter(alert =>

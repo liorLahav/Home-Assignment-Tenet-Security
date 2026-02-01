@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import type { AlertDetails, APIError } from '../types/alerts';
+import type { AlertDetails } from '../types/alerts';
+import type { APIError } from '../api/interface';
 import { alertService } from '../api';
 
 interface UseAlertDetailsResult {
