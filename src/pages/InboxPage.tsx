@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import type { Severity } from '../types/alerts';
 import { useAlerts } from '../hooks/useAlerts';
 import {
@@ -11,17 +11,18 @@ import {
 } from '../components';
 import { filterAlerts, sortAlerts, type SortKey } from '../utils/alerts';
 
-import { useAlertsStore } from '../stores/useAlertsStore';
+import { useQueryFilters } from '../hooks/useQueryFilters';
 
 export const InboxPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { alerts, loading, error, refetch } = useAlerts();
 
-  // Global state for filters and sorting
+  // Global state for filters and sorting (synced with URL)
   const {
     severity, status, q, sort, order,
     setSeverity, setStatus, setQ, setSort, setOrder, reset
-  } = useAlertsStore();
+  } = useQueryFilters();
 
   // Apply filters and sorting
   const filtered = filterAlerts(alerts, { severity, status, q });
@@ -46,7 +47,7 @@ export const InboxPage: React.FC = () => {
   };
 
   const handleRowClick = (alertId: string) => {
-    navigate(`/alerts/${alertId}`);
+    navigate(`/alerts/${alertId}`, { state: { search: location.search } });
   };
 
   const handleClear = () => {

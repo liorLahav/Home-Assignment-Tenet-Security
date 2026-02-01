@@ -40,6 +40,16 @@ I have manually verified the following core workflows to ensure the application 
 - [x] **Navigation**:
   - [x] "Back to Alerts" button returns to the Inbox.
 
+### Bonus: Draft Suppression Rule
+- [x] **Rendering**: Form appears below evidence list.
+- [x] **Pre-filling**: Fields (Environment, Agent Name, Severity) default to current alert's values.
+- [x] **Validation**:
+  - [x] Rule name required/length checks.
+  - [x] Expiration days range checks.
+  - [x] Submit button state reflects validity.
+- [x] **Preview**: JSON preview updates in real-time.
+- [x] **Submission**: "Simulate" action logs valid JSON to console and shows success toast.
+
 ## 2. Edge Cases Tested
 
 ### Data & API
@@ -49,7 +59,10 @@ I have manually verified the following core workflows to ensure the application 
 
 ### Routing
 - [x] **Generic 404**: Navigating to a non-existent route (e.g., `/xyz`) displays the generic `NotFoundPage`.
-- [x] **Deep Linking**: Refreshing on `/alerts/:id` correctly loads the app and fetches the specific alert.
+- [x] **Deep Linking**:
+  - [x] URL params (`?severity=high`) correctly filter the inbox on load.
+  - [x] History navigation (Back/Forward) restores filter state correctly.
+  - [x] "Back to Alerts" from details page restores previous filters via navigation state.
 
 ### UI/UX
 - [x] **Long Text**: Verified that long titles and summaries truncate gracefully with ellipsis (`line-clamp`) and do not break the layout.
@@ -59,16 +72,13 @@ I have manually verified the following core workflows to ensure the application 
   - [x] Card layout adapts to vertical space.
 
 ## 3. Known Issues & Limitations
-- **Mock Data Persistence**: Since there is no real backend, "Acknowledging" an alert persists only in the mock service's memory for the session. A hard refresh may reset the data depending on the mock implementation (currently in-memory).
-- **Date Localization**: Timestamps are formatted using the browser's local time. A strict requirement for UTC might require explicit timezone handling.
-- **Evidence Formatting**: Simple `<pre>` blocks are used for evidence snippets. Syntax highlighting is not implemented but would be a nice enhancement.
+- **Mock Data Persistence**: Since there is no real backend, "Acknowledging" an alert persists only in the mock service's memory for the session.
+- **Date Localization**: Timestamps are formatted using the browser's local time.
+- **Evidence Formatting**: Simple `<pre>` blocks are used for evidence snippets.
 
 ## 4. Automated Tests
-- **Unit Tests (Jest)**: 
-  - Implemented comprehensive unit tests for `src/utils/alerts.ts`.
-  - Covers `filterAlerts` logic (Severity, Status, Search, Combined).
-  - Covers `sortAlerts` logic (Date, Severity, Asc/Desc).
-  - Covers `formatTimestamp` edge cases.
-  - Verified `SEVERITY_CONFIG` integrity.
+- **Unit Tests (Jest)**:
+  - `src/utils/alerts.test.ts`: Core logic for filtering/sorting.
+  - `src/components/SuppressionRuleForm.test.tsx`: Component testing for validation and rendering (using `jsdom`).
 - Run tests with: `npm test`
 

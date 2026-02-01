@@ -1,4 +1,5 @@
 import type { Alert, Severity, FilterState } from '../types/alerts';
+export type { FilterState };
 
 /**
  * Filter alerts based on severity, status, and search query

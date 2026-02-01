@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { AlertDetails } from '../types/alerts';
 import type { APIError } from '../api/interface';
 import { alertService } from '../api';
@@ -20,7 +20,7 @@ export function useAlertDetails(id: string | undefined): UseAlertDetailsResult {
   const [loading, setLoading] = useState(!!id);
   const [error, setError] = useState<APIError | null>(null);
 
-  const refetch = async () => {
+  const refetch = useCallback(async () => {
     if (!id) return;
 
     setLoading(true);
@@ -33,11 +33,11 @@ export function useAlertDetails(id: string | undefined): UseAlertDetailsResult {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     refetch();
-  }, [id]);
+  }, [refetch]);
 
   return { details, loading, error, refetch };
 }

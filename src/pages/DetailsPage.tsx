@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAlertDetails } from '../hooks/useAlertDetails';
 import {
   EvidenceList,
@@ -9,6 +9,7 @@ import {
   NotFoundState,
   SeverityBadge,
   StatusBadge,
+  SuppressionRuleForm,
 } from '../components';
 import { formatActor } from '../utils/alerts';
 import { ArrowLeft } from 'lucide-react';
@@ -18,6 +19,7 @@ import { alertService } from '../api';
 export const DetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { details, loading, error, refetch } = useAlertDetails(id);
   const [isAcknowledging, setIsAcknowledging] = React.useState(false);
 
@@ -26,7 +28,8 @@ export const DetailsPage: React.FC = () => {
   }
 
   const handleBack = () => {
-    navigate('/alerts');
+    const search = location.state?.search || '';
+    navigate(`/alerts${search}`);
   };
 
   const handleAcknowledge = async () => {
@@ -36,8 +39,9 @@ export const DetailsPage: React.FC = () => {
       await alertService.acknowledgeAlert(id);
       toast.success(`Alert ${id} acknowledged`);
       navigate('/alerts');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to acknowledge alert');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to acknowledge alert';
+      toast.error(errorMessage);
       setIsAcknowledging(false);
     }
   };
@@ -113,6 +117,10 @@ export const DetailsPage: React.FC = () => {
               />
             </div>
           )}
+
+
+          {/* Bonus: Draft Suppression Rule */}
+          <SuppressionRuleForm initialData={details} />
 
           {details.status === 'acknowledged' && (
             <div className="rounded-lg bg-muted/30 p-4 text-center border border-border">

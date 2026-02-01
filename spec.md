@@ -70,20 +70,20 @@ Ref: `src/types/alerts.ts`, `src/api/interface.ts`
 
 ## 6. Routing & State Management
 
-### Global State (Zustand + LocalStorage)
-Inbox view state is managed via a global Zustand store and persisted to `localStorage` to allow refresh-safe navigation and context preservation without polluting the URL.
+### Global State (URL Query Params)
+Inbox view state is managed via **URL Query Parameters** to allow deep linking, history navigation, and shareable views.
 
-**Persisted State:**
-- `severity`: multi-value array
+**Persisted State (in URL):**
+- `severity`: repeated param (e.g. `?severity=high&severity=critical`)
 - `status`: `all | open | acknowledged`
 - `q`: search query string
 - `sort`: `createdAt | severity`
 - `order`: `asc | desc`
 
 **Rationale:**
-- Keeps the URL clean (`/alerts`) while maintaining user context.
-- Allows users to navigate deep into details and back without losing their place.
-- Persists preferences across sessions / browsing contexts.
+- **Deep Linking**: Users can bookmark or share specific views.
+- **History Support**: Browser back/forward buttons work naturally.
+- **Single Source of Truth**: The URL determines what is rendered.
 
 ---
 
@@ -190,7 +190,33 @@ Fetch alert details by ID and render:
 
 ---
 
-### 7.3 `*` – General 404 Page
+### 7.3 `/alerts/:id` - Bonus: Draft Suppression Rule
+A form located below the evidence list allows analysts to draft a suppression rule based on the current alert.
+
+#### Form Fields
+| Field | Validation | Pre-fill Behavior |
+|-------|------------|-------------------|
+| `ruleName` | Required, 3–40 chars | Empty |
+| `match.environment` | Required: `dev \| staging \| prod` | `alert.actor.environment` |
+| `match.agentName` | Optional string | `alert.actor.agentName` |
+| `match.severityAtMost` | Required (Severity) | `alert.severity` |
+| `match.titleContains` | Optional string | Empty |
+| `expiresInDays` | Required int, 1–90 | `30` |
+
+#### Behavior
+- **Inline Validation**: Errors appear below invalid fields as the user types/blurs.
+- **Rule Preview**: A JSON code block updates in real-time to show the constructed rule object.
+- **Submit Action**: Since no backend exists for rules, "Creating" the rule triggers a success toast ("Rule simulated") and logs the JSON to the console.
+
+#### UI Structure
+- **Container**: Distinct card/section style to separate it from alert details.
+- **Header**: "Draft Suppression Rule".
+- **Layout**: Grid layout for fields.
+- **Validation State**: Submit button disabled if form is invalid.
+
+---
+
+### 7.4 `*` – General 404 Page
 
 #### Display
 - Renders a generic "Page Not Found" message.
