@@ -178,14 +178,24 @@ Fetch alert details by ID and render:
     2. User is redirected to `/alerts` inbox.
   - On failure: toast error message appears, user remains on page to retry.
 
-#### Navigation
-- Back navigation returns to inbox.
+#### Navigation & Back Button Interaction
+- **Standard State**: Top-left "Back to Alerts" button allows returning to the inbox.
+- **Not Found State**: If the alert is not found (404), the top-left button is **hidden** to avoid redundancy. The user is presented with a specific "Alert Not Found" message and a centered "Back to Alerts" action button.
 - Inbox state (filters/sort) is preserved via global store.
 
 #### Edge Cases
-- Unknown or missing ID renders a 404-style message with a link back to inbox
-- Refresh on details route preserves behavior
-- Evidence list may be empty
+- **Unknown ID**: Renders specific "Alert Not Found" message (differentiated from generic 404).
+- **Refresh**: Preserves behavior.
+- **Empty Evidence**: Renders empty state.
+
+---
+
+### 7.3 `*` – General 404 Page
+
+#### Display
+- Renders a generic "Page Not Found" message.
+- Provides a link back to `/alerts`.
+- Distinguishable from "Alert Not Found" (which is specific to valid routes with invalid IDs).
 
 ---
 
@@ -195,12 +205,13 @@ Fetch alert details by ID and render:
 - Route-level pages:
   - `InboxPage`
   - `DetailsPage`
+  - `NotFoundPage` (Generic 404)
 - Shared components:
   - `AlertsList` (Card based)
   - `FiltersBar`
   - `EvidenceList`
   - `AcknowledgeButton`
-  - `LoadingState` / `ErrorState` / `EmptyState`
+  - `LoadingState` / `ErrorState` / `EmptyState` / `NotFoundState`
 
 ### Data Layer
 - API abstraction:
@@ -217,6 +228,7 @@ Fetch alert details by ID and render:
 - **Global Persistence**: Users don't lose context when refreshing or navigating.
 - **Loaders**: Consistent `Loader2` spinner.
 - **Toast Notifications**: `sonner` library used for action feedback (acknowledgment success/error).
+- **Contextual 404s**: User gets specific feedback on *why* they are seeing an error (Bad ID vs Bad URL).
 
 ---
 
@@ -237,7 +249,7 @@ Fetch alert details by ID and render:
 |-------|-----------|-----------|-------------|
 | **Loading** | Fetching alert details by ID | `LoadingState` component: animated spinner + "Loading alert details..." | None; await completion |
 | **Success** | Alert details and evidence fetched | Full alert info + evidence list + acknowledge button (if open) | Review, acknowledge (if open), navigate back |
-| **Not Found** | Alert ID does not exist (404) | 404-style message: "Alert not found" + link back to inbox | Click back to inbox |
+| **Not Found** | Alert ID does not exist (404) | 404-style message: "Alert not found" + link back to inbox. **Top back button hidden.** | Click back to inbox |
 | **Error** | Network/API failure | Error message + **Retry** button | Click retry or navigate back |
 
 ---
@@ -246,12 +258,13 @@ Fetch alert details by ID and render:
 
 ### Page Components
 - **`InboxPage`** (`/alerts`): Subscribes to `useAlertsStore` for filter state. Fetches data via `useAlerts`.
-- **`DetailsPage`** (`/alerts/:id`): Fetches alert by ID via `useAlertDetails`. Handles acknowledge action (call API -> Toast -> Redirect).
+- **`DetailsPage`** (`/alerts/:id`): Fetches alert by ID via `useAlertDetails`. Handles acknowledge action (call API -> Toast -> Redirect). Manages Conditional UI for 404s.
 
 ### Shared Components
 - **`AlertsList`**: Renders list of Alert Cards.
 - **`FiltersBar`**: Controlled component receiving state from `InboxPage` (via store).
 - **`AcknowledgeButton`**: Receives `onAcknowledge` callback. Shows loading state when `isLoading` prop is true.
+- **`NotFoundState`**: Reusable component for both generic and specific 404s.
 
 ### Data Layer
 ```typescript
@@ -259,48 +272,4 @@ Fetch alert details by ID and render:
 async getAlerts(filters?: { severity?: string[]; status?: string; q?: string }): Promise<Alert[]>
 async getAlertDetails(id: string): Promise<AlertDetails | 404>
 async ackAlert(id: string): Promise<Alert | error>
-
-// Pure utility functions (testable)
-filterAndSearchAlerts(alerts: Alert[], filters: FilterState): Alert[]
-sortAlerts(alerts: Alert[], sortKey: 'createdAt' | 'severity', order: 'asc' | 'desc'): Alert[]
 ```
-
----
-
-## 11. Testing Strategy
-
-### Scope
-- **Unit tests only** using Jest + React Testing Library
-- **Behavioral focus**: Test what users experience, not implementation
-
-### Test Categories
-
-#### Test 1: Inbox Filtering & Search (AND Logic)
-**Setup**: 5 sample alerts with mixed severities, statuses, agents  
-**Assert**:
-- Only alerts with (severity = high OR critical) AND (status = open) AND (title or agentName contains "deploy") render
-
-#### Test 2: Sorting & Active Sort Indicator
-**Setup**: Multiple alerts with different `createdAt` and `severity` values  
-**Assert**:
-- Alerts reorder correctly
-- Severity order respected: low < medium < high < critical
-
-#### Test 3: Acknowledge Logic
-**Setup**: Alert with status `open`  
-**Assert**:
-- Loading spinner visible during request
-- Toast appears on success
-- Redirect occurs (mocked navigation)
-
----
-
-## 12. Assumptions & Trade-offs
-
-| Assumption | Rationale |
-|-----------|-----------|
-| **Non-optimistic acknowledge** | Ensures status always reflects server truth; redirect flow confirms action completion clearly to user. |
-| **Global Store for state** | Cleaner URL, persist preferences across sessions. |
-| **Mocked API with static data** | No backend dependency; focus on UI behavior. |
-| **Severity order fixed** | Security context: critical > high > medium > low. |
-| **No pagination** | Small dataset; all alerts fit in one view. |

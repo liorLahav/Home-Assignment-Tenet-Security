@@ -40,27 +40,29 @@ export const DetailsPage: React.FC = () => {
     }
   };
 
+  const isNotFound = error?.code === 'NOT_FOUND' || (!loading && !details && !error);
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
       {/* Back Button */}
-      <button
-        onClick={handleBack}
-        className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Alerts
-      </button>
+      {!isNotFound && (
+        <button
+          onClick={handleBack}
+          className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Alerts
+        </button>
+      )}
 
       {/* Content */}
       {loading ? (
         <LoadingState message="Loading alert details..." />
-      ) : error?.code === 'NOT_FOUND' ? (
+      ) : isNotFound ? (
         <NotFoundState alertId={id} />
       ) : error ? (
         <ErrorState message={error.message} onRetry={refetch} />
-      ) : !details ? (
-        <NotFoundState alertId={id} />
-      ) : (
+      ) : details ? (
         <div className="space-y-6">
           {/* Header */}
           <div className="rounded-lg bg-card p-6 shadow-lg shadow-black/20 border border-border">
@@ -124,7 +126,7 @@ export const DetailsPage: React.FC = () => {
             </div>
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

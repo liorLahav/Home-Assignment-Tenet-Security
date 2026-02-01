@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle, Inbox } from 'lucide-react';
 
 /**
@@ -70,23 +71,41 @@ export const EmptyState: React.FC<{
  * Not found state component
  * Displays 404 message with link back to inbox
  */
-export const NotFoundState: React.FC<{ alertId?: string }> = ({ alertId }) => (
-  <div className="flex items-center justify-center py-12">
-    <div className="text-center">
-      <AlertCircle className="mx-auto mb-4 h-12 w-12 text-orange-500" />
-      <h2 className="mb-2 text-xl font-semibold text-foreground">Alert Not Found</h2>
-      <p className="mb-6 text-muted-foreground">
-        {alertId ? `Alert "${alertId}" does not exist.` : 'The alert you are looking for does not exist.'}
-      </p>
-      <a
-        href="/alerts"
-        className="inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
-      >
-        Back to Alerts
-      </a>
-    </div>
-  </div>
-);
+export const NotFoundState: React.FC<{
+  alertId?: string;
+  title?: string;
+  message?: string;
+  showBackButton?: boolean;
+}> = ({
+  alertId,
+  title = 'Alert Not Found',
+  message,
+  showBackButton = true
+}) => {
+    const defaultMessage = alertId
+      ? `Alert "${alertId}" does not exist.`
+      : 'The alert you are looking for does not exist.';
+
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center">
+          <AlertCircle className="mx-auto mb-4 h-12 w-12 text-orange-500" />
+          <h2 className="mb-2 text-xl font-semibold text-foreground">{title}</h2>
+          <p className="mb-6 text-muted-foreground">
+            {message || defaultMessage}
+          </p>
+          {showBackButton && (
+            <Link
+              to="/alerts"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+            >
+              Back to Alerts
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  };
 
 /**
  * Success state component (for acknowledge action)
